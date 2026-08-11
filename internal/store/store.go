@@ -19,6 +19,7 @@ type Frame struct {
 
 type Store interface {
 	SaveFrame(f Frame, imageData []byte) error
+	LoadFrameImage(f Frame) ([]byte, error)
 	Search(query string, limit int) ([]Frame, error)
 	Close() error
 }

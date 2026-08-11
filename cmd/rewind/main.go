@@ -13,6 +13,7 @@ import (
 	"github.com/rudnibh/rewind/internal/config"
 	"github.com/rudnibh/rewind/internal/diff"
 	"github.com/rudnibh/rewind/internal/ocr"
+	"github.com/rudnibh/rewind/internal/server"
 	"github.com/rudnibh/rewind/internal/store"
 )
 
@@ -57,6 +58,13 @@ func main() {
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
+
+	srv := server.New(s, "127.0.0.1:7474", logger)
+	go func() {
+		if err := srv.Run(ctx); err != nil {
+			logger.Error("server error", "err", err)
+		}
+	}()
 
 	jobs := make(chan ocr.Job, 32)
 
