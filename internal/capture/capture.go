@@ -13,6 +13,7 @@ import (
 
 	"github.com/kbinani/screenshot"
 	"github.com/rudnibh/rewind/internal/diff"
+	"github.com/rudnibh/rewind/internal/ocr"
 )
 
 type Capturer struct {
@@ -20,14 +21,16 @@ type Capturer struct {
 	interval time.Duration
 	logger   *slog.Logger
 	differ   diff.Differ
+	jobs     chan<- ocr.Job
 }
 
-func New(dataDir string, interval time.Duration, logger *slog.Logger, d diff.Differ) *Capturer {
+func New(dataDir string, interval time.Duration, logger *slog.Logger, d diff.Differ, jobs chan<- ocr.Job) *Capturer {
 	return &Capturer{
 		dataDir:  dataDir,
 		interval: interval,
 		logger:   logger,
 		differ:   d,
+		jobs:     jobs,
 	}
 }
 
@@ -66,13 +69,24 @@ func (c *Capturer) Run(ctx context.Context) error {
 				}
 			}
 
-			if err := c.save(img, t); err != nil {
+			imgPath, err := c.save(img, t)
+			if err != nil {
 				c.logger.Error("save failed", "err", err)
 				continue
 			}
 
 			prev = img
-			c.logger.Debug("frame saved", "time", t.Unix())
+			c.logger.Debug("frame saved", "path", imgPath)
+
+			select {
+			case c.jobs <- ocr.Job{
+				ImagePath: imgPath,
+				Timestamp: t,
+				FrameID:   strconv.FormatInt(t.Unix(), 10),
+			}:
+			default:
+				c.logger.Warn("ocr queue full, dropping frame")
+			}
 		}
 	}
 }
@@ -86,18 +100,19 @@ func (c *Capturer) grab() (image.Image, error) {
 	return img, nil
 }
 
-func (c *Capturer) save(img image.Image, t time.Time) error {
+func (c *Capturer) save(img image.Image, t time.Time) (string, error) {
 	path := c.framePath(t)
 	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
-		return fmt.Errorf("create frame dir: %w", err)
+		return "", fmt.Errorf("create frame dir: %w", err)
 	}
-	return saveAsPNG(img, path)
+	return path, saveAsPNG(img, path)
 }
 
 func (c *Capturer) framePath(t time.Time) string {
 	dir := filepath.Join(c.dataDir, "frames", t.Format("2006/01/02"))
 	return filepath.Join(dir, strconv.FormatInt(t.Unix(), 10)+".png")
 }
+
 
 func saveAsPNG(img image.Image, path string) error {
 	f, err := os.Create(path)
