@@ -33,12 +33,17 @@
 
 <table>
   <tr>
-    <td width="50%" align="center">
+    <td width="33%" align="center" valign="top">
       <img src="public/timeline.png" alt="Rewind Timeline Scrubber" width="100%">
       <br>
       <sub><b>Timeline Scrubber</b> — Filmstrip navigation, activity sparkline, playback speed, and live OCR panel.</sub>
     </td>
-    <td width="50%" align="center">
+    <td width="33%" align="center" valign="top">
+      <img src="public/insights.png" alt="Rewind Insights" width="100%">
+      <br>
+      <sub><b>Insights</b> — Dedup savings, encrypted vault size, hourly activity heatmap, top apps, and storage breakdown.</sub>
+    </td>
+    <td width="33%" align="center" valign="top">
       <img src="public/settings.png" alt="Rewind Settings and Privacy" width="100%">
       <br>
       <sub><b>Settings &amp; Privacy</b> — Capture cadence, pHash sensitivity, retention limits, and app/title exclusions.</sub>
