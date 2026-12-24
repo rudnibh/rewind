@@ -1,56 +1,135 @@
-# Rewind
+<div align="center">
 
-**A local-first, privacy-focused, encrypted screen history search engine — a calm, trustworthy alternative to Windows Recall.**
+# ⏪ Rewind
 
-Rewind quietly captures meaningful screen changes, extracts text locally via Tesseract, encrypts **everything** at rest with Argon2id + NaCl `secretbox`, and serves a modern pastel-themed **100% offline** web UI on `127.0.0.1:7474`.
+**A local-first, privacy-focused, encrypted screen history search engine.**<br>
+*Everything you saw, searchable in milliseconds — fully offline, encrypted at rest, zero cloud.*
 
-## Highlights
+<p>
+  <img src="https://img.shields.io/badge/Go-1.24%2B-1D356D?style=for-the-badge&logo=go&logoColor=white" alt="Go 1.24+">
+  <img src="https://img.shields.io/badge/Encryption-Argon2id%20%2B%20Secretbox-52366F?style=for-the-badge" alt="Argon2id + Secretbox">
+  <img src="https://img.shields.io/badge/Platform-Wayland%20%7C%20X11%20%7C%20macOS-86396E?style=for-the-badge" alt="Cross-platform">
+  <img src="https://img.shields.io/badge/Telemetry-Zero-C23E73?style=for-the-badge" alt="Zero telemetry">
+</p>
 
-- **Zero plaintext on disk:** Screenshots are piped to `tesseract stdin stdout` in memory, thumbnailed in memory, encrypted with `nacl/secretbox`, and indexed inside an in-memory Bleve index persisted as an encrypted gzip snapshot (`index.enc`).
-- **Zero outbound network calls:** No CDN fonts, no analytics, no cloud sync. Hardened localhost HTTP server with CSP, `Host`/`Origin` guards, and `Cache-Control: no-store`.
-- **Wayland & X11 ready:** Auto-detects `grim` on Wayland (with `hyprctl` / `swaymsg` active-window metadata) and falls back to `kbinani/screenshot` + `xprop` on X11/macOS/Windows.
-- **Privacy exclusions built in:** Automatically skips password managers and private/incognito browser windows, plus one-click **Pause/Resume**.
-- **Modern Pastel Web UI:** Light *Soft Studio Pastel* default + toggleable *Pastel Dusk* dark theme, full-text highlighted search, interactive **timeline scrubber** with density sparkline & playback, **Insights** heatmap & storage breakdown, live **Settings**, and full keyboard shortcuts (`?`).
+<p>
+  <a href="#-screenshots">Screenshots</a> ·
+  <a href="#-highlights">Highlights</a> ·
+  <a href="#-quick-start">Quick Start</a> ·
+  <a href="#-cli-commands">CLI</a> ·
+  <a href="#-architecture">Architecture</a> ·
+  <a href="#-security">Security</a>
+</p>
 
-## Quick Start
+<br>
+
+<img src="public/homepage.png" alt="Rewind Search View — Dark Theme" width="100%">
+
+</div>
+
+---
+
+## 📸 Screenshots
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="public/timeline.png" alt="Rewind Timeline Scrubber" width="100%">
+      <br>
+      <sub><b>Timeline Scrubber</b> — Filmstrip navigation, activity sparkline, playback speed &amp; live OCR side panel.</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="public/settings.png" alt="Rewind Settings and Privacy" width="100%">
+      <br>
+      <sub><b>Settings &amp; Privacy</b> — Capture cadence, pHash sensitivity, retention limits &amp; app/title exclusions.</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## ✨ Highlights
+
+| | Feature | Details |
+|---|---|---|
+| 🔒 | **Zero plaintext on disk** | Screenshots stay in memory (`tesseract stdin stdout`), thumbnails are encoded in memory, and the Bleve search index persists as an encrypted gzip snapshot (`index.enc`). |
+| 📴 | **100% offline** | No CDN fonts, no analytics, no outbound calls. Embedded zero-build UI served strictly from `127.0.0.1` with CSP, `Host`/`Origin` guards, and `Cache-Control: no-store`. |
+| 🖥️ | **Wayland & X11 native** | Auto-detects `grim` + `hyprctl` / `swaymsg` on Wayland, with `kbinani/screenshot` + `xprop` fallback on X11, macOS, and Windows. |
+| 🛡️ | **Privacy exclusions** | Automatically skips password managers and private/incognito windows, plus one-click **Pause / Resume** from the header or CLI. |
+| 🔎 | **Fast highlighted search** | Fuzzy, exact-phrase, app-filtered, and date-range search with safe `<mark>` match snippets and a full-res lightbox viewer. |
+| 🎞️ | **Interactive timeline** | Scrub through your day with a density sparkline, thumbnail filmstrip, auto-playback (`1×` / `2×` / `4×`), and keyboard shortcuts (`?`). |
+| 🎨 | **Dual custom themes** | Switch seamlessly between warm pastel light mode and deep plum-navy dark mode. |
+| 🧰 | **Vault maintenance CLI** | Built-in `rekey` (atomic passphrase rotation), `reindex` (rebuild from encrypted blobs), `export`, `prune`, and `doctor`. |
+
+### Color Palettes
+
+- **Light Mode:** `#FBEBDA` · `#F8BED7` · `#C092AD` · `#92745B`
+- **Dark Mode:** `#1D356D` · `#52366F` · `#86396E` · `#C23E73`
+
+---
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart LR
+  A["Capture\n(grim / screenshot)"] --> B["Privacy Gate\n(Exclusions + Pause)"]
+  B --> C["pHash Differ\n(Skip idle frames)"]
+  C --> D["In-Memory OCR\n(tesseract stdin)"]
+  C --> E["Thumbnails\n(480px JPEG)"]
+  D --> F["NaCl secretbox\n+ Argon2id Vault"]
+  E --> F
+  F --> G["In-Memory Bleve\n(index.enc snapshot)"]
+  G --> H["Hardened 127.0.0.1 API\n+ Embedded Web UI"]
+```
+
+---
+
+## 🚀 Quick Start
 
 ### Requirements
-- Go 1.24+
-- `tesseract-ocr` (with `eng` language data)
-- Linux Wayland: `grim` (and `hyprctl`/`swaymsg` for active-window metadata)
+- **Go 1.24+**
+- **Tesseract OCR** (`tesseract-ocr` with `eng` language data)
+- **Linux Wayland:** `grim` *(plus `hyprctl` or `swaymsg` for active-window metadata)*
 
 ### Build & Run
 
 ```bash
+git clone https://github.com/rudnibh/rewind.git
+cd rewind
 make build
-./rewind doctor
-./rewind run
-```
 
-You'll be prompted securely for a vault passphrase (echo disabled). For background services, use `--passphrase-file`, `--passphrase-stdin`, or `REWIND_PASSPHRASE`.
+./rewind doctor   # Verify tesseract, display backend, permissions & port
+./rewind run      # Prompts securely for your vault passphrase (hidden input)
+```
 
 Open **http://127.0.0.1:7474** in your browser.
 
-## CLI Commands
+> **Keyboard shortcuts:** `/` search · `1–4` switch views · `←/→` step frames · `Space` play/pause timeline · `Esc` close · `?` cheat sheet
+
+---
+
+## ⌨️ CLI Commands
 
 | Command | Description |
 |---|---|
-| `rewind run` | Start capture daemon, OCR pool, retention pruner, and web UI |
-| `rewind run --no-capture` | Browse/search existing encrypted vault without capturing |
-| `rewind search <query>` | Search captured frames from the terminal |
-| `rewind status` | Print health, uptime, and capture/dedup metrics |
-| `rewind pause` / `resume` | Pause or resume capture live |
-| `rewind prune` | Trigger retention/quota pruning immediately |
+| `rewind run` | Start capture daemon, OCR worker pool, retention pruner, and web UI |
+| `rewind run --no-capture` | Browse & search an existing vault without capturing new frames |
+| `rewind search <query>` | Full-text search directly from your terminal |
+| `rewind status` | Print daemon health, uptime, and capture / dedup metrics |
+| `rewind pause` / `resume` | Pause or resume screen capture live |
+| `rewind prune` | Trigger retention & disk-quota pruning immediately |
 | `rewind rekey` | Atomically rotate the vault passphrase across all encrypted blobs |
-| `rewind reindex` | Rebuild `index.enc` from encrypted `.txt.enc`/`.png.enc` blobs on disk |
+| `rewind reindex` | Rebuild `index.enc` from encrypted `.txt.enc` / `.png.enc` blobs on disk |
 | `rewind export --out <dir>` | Decrypt & export frames (`--id`, `--query`, `--from`, `--to`, `--with-text`, `--manifest`) |
-| `rewind doctor` | Verify Tesseract, capture backend, vault permissions, and port |
-| `rewind service install` | Install systemd user service (Linux) or print launchd plist (macOS) |
-| `rewind version` | Print build version info |
+| `rewind doctor` | Check dependencies, capture backend, vault canary, and HTTP port |
+| `rewind service install` | Install hardened `systemd` user unit (Linux) or print `launchd` plist (macOS) |
+| `rewind version` | Show build version, commit, and target OS/arch |
 
-## Configuration
+---
 
-Stored at `~/.config/rewind/config.toml` (auto-created when saving from the Settings tab):
+## ⚙️ Configuration
+
+Stored at `~/.config/rewind/config.toml` (auto-saved when editing from the **Settings** tab):
 
 ```toml
 addr = "127.0.0.1:7474"
@@ -69,27 +148,41 @@ excluded_titles = ["private browsing", "incognito", "inprivate"]
 log_level = "info"
 ```
 
-## On-Disk Layout
+---
+
+## 🔐 Security
+
+Every sensitive file on disk is sealed with **XSalsa20-Poly1305 (`nacl/secretbox`)** using a key derived from your passphrase via **Argon2id**:
 
 ```text
-~/.local/share/rewind/
+~/.local/share/rewind/          # mode 0700
 ├── store.salt                  # Non-secret 32-byte random Argon2id salt (0600)
 ├── store.check                 # Encrypted key-verification canary (0600)
-├── index.enc                   # Encrypted, gzip-compressed metadata & OCR index snapshot (0600)
+├── index.enc                   # Encrypted, gzip-compressed search index snapshot (0600)
 └── frames/YYYY/MM/DD/
     ├── <id>.png.enc            # Encrypted full-resolution screenshot
-    ├── <id>.thumb.enc          # Encrypted ~480px JPEG thumbnail
-    └── <id>.txt.enc            # Encrypted extracted OCR text
+    ├── <id>.thumb.enc          # Encrypted 480px JPEG thumbnail
+    └── <id>.txt.enc            # Encrypted OCR text
 ```
 
-## Development
+- Passphrases are never required on the command line (hidden terminal prompt, `--passphrase-file`, `--passphrase-stdin`, or `REWIND_PASSPHRASE`).
+- Derived keys are cleared from memory on shutdown.
+- Read the full threat model in [SECURITY.md](SECURITY.md).
+
+---
+
+## 🛠️ Development
 
 ```bash
-make test    # Run unit & integration tests
-make race    # Run tests with Go race detector
+make test    # Run all unit & integration tests
+make race    # Run tests with the Go race detector
 make vet     # Static analysis
-make bench   # Run OCR and diff benchmarks
+make bench   # Run OCR and perceptual diff benchmarks
 make cross   # Cross-compile linux/amd64, linux/arm64, darwin/arm64
 ```
 
-See [SECURITY.md](SECURITY.md) for the full threat model.
+---
+
+<div align="center">
+  <sub>Built in idiomatic Go — private, local, and yours forever.</sub>
+</div>
