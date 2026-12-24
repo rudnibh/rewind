@@ -21,6 +21,7 @@
   --ink-muted: #92745b;
 
   --accent: #9e6284;
+  --accent-text: #8c4f73;
   --accent-hover: #874f6f;
   --accent-soft: #f8e3ee;
   --accent-ring: rgba(192, 146, 173, 0.38);
@@ -75,6 +76,7 @@
   --ink-muted: #b093b0;
 
   --accent: #c23e73;
+  --accent-text: #f7a7c8;
   --accent-hover: #d74f86;
   --accent-soft: #52366f;
   --accent-ring: rgba(194, 62, 115, 0.38);
@@ -296,7 +298,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .nav-pill:hover { color: var(--ink); }
 .nav-pill.active {
   background: var(--surface-solid);
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
   box-shadow: var(--shadow-sm);
 }
@@ -450,7 +452,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .chip.active {
   background: var(--accent-soft);
   border-color: transparent;
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -590,7 +592,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .card-time {
   font-size: 0.78rem;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .card-rel {
@@ -958,8 +960,12 @@ mark {
 /* Settings */
 .settings-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
   gap: 1rem;
+}
+
+.settings-grid > .panel-card {
+  min-width: 0;
 }
 
 .field {
@@ -985,6 +991,8 @@ mark {
 }
 
 .text-input {
+  width: 100%;
+  min-width: 0;
   background: var(--surface-solid);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -1010,7 +1018,8 @@ mark {
   align-items: center;
   gap: 0.35rem;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
+  border: 1px solid var(--border);
   font-size: 0.78rem;
   font-weight: 600;
   padding: 0.25rem 0.6rem;
@@ -1030,10 +1039,19 @@ mark {
 
 .tag-add-row {
   display: flex;
+  align-items: center;
   gap: 0.45rem;
+  min-width: 0;
 }
 
-.tag-add-row input { flex: 1; }
+.tag-add-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.tag-add-row button {
+  flex-shrink: 0;
+}
 
 .settings-footer {
   display: flex;
