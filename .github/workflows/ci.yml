@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Install Tesseract
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-eng
+      - name: Vet
+        run: go vet ./...
+      - name: Test with race detector
+        run: go test -race -v ./...
+      - name: Build
+        run: go build -o rewind ./cmd/rewind
+      - name: Cross-compile darwin/arm64
+        run: GOOS=darwin GOARCH=arm64 go build ./...

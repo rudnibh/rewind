@@ -1,420 +1,222 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rewind — Screen History Search</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --bg: #0d0f14;
-      --surface: #161920;
-      --surface2: #1e2130;
-      --border: #2a2d3e;
-      --accent: #6c8fff;
-      --accent2: #a78bfa;
-      --text: #e2e4f0;
-      --muted: #6b7280;
-      --success: #34d399;
-      --radius: 12px;
-    }
-
-    body {
-      font-family: 'Inter', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 0;
-    }
-
-    header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 1rem 2rem;
-      display: flex;
-      align-items: center;
-      gap: 1.5rem;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      backdrop-filter: blur(12px);
-    }
-
-    .logo {
-      font-size: 1.1rem;
-      font-weight: 600;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      white-space: nowrap;
-      letter-spacing: -0.02em;
-    }
-
-    .search-bar {
-      flex: 1;
-      display: flex;
-      gap: 0.5rem;
-    }
-
-    .search-bar input {
-      flex: 1;
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 0.6rem 1rem;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      font-family: inherit;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    .search-bar input:focus { border-color: var(--accent); }
-
-    .search-bar button {
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      color: #fff;
-      border: none;
-      padding: 0.6rem 1.2rem;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-family: inherit;
-      font-weight: 500;
-      cursor: pointer;
-      transition: opacity 0.2s;
-    }
-
-    .search-bar button:hover { opacity: 0.85; }
-
-    nav {
-      display: flex;
-      gap: 0.25rem;
-    }
-
-    nav button {
-      background: none;
-      border: 1px solid transparent;
-      color: var(--muted);
-      padding: 0.4rem 0.8rem;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 0.85rem;
-      font-family: inherit;
-      transition: all 0.15s;
-    }
-
-    nav button.active, nav button:hover {
-      background: var(--surface2);
-      border-color: var(--border);
-      color: var(--text);
-    }
-
-    main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
-
-    .status {
-      text-align: center;
-      color: var(--muted);
-      padding: 4rem 0;
-      font-size: 0.95rem;
-    }
-
-    .status span { display: block; font-size: 2.5rem; margin-bottom: 0.75rem; }
-
-    .results-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 1rem;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      cursor: pointer;
-      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
-    }
-
-    .card:hover {
-      transform: translateY(-2px);
-      border-color: var(--accent);
-      box-shadow: 0 8px 24px rgba(108, 143, 255, 0.12);
-    }
-
-    .card-thumb {
-      width: 100%;
-      aspect-ratio: 16/9;
-      background: var(--surface2);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--muted);
-      font-size: 0.8rem;
-      overflow: hidden;
-    }
-
-    .card-thumb img { width: 100%; height: 100%; object-fit: cover; }
-
-    .card-body { padding: 0.85rem; }
-
-    .card-time {
-      font-size: 0.75rem;
-      color: var(--accent);
-      font-weight: 500;
-      margin-bottom: 0.4rem;
-    }
-
-    .card-snippet {
-      font-size: 0.82rem;
-      color: var(--muted);
-      line-height: 1.5;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .timeline-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-    }
-
-    .timeline-item {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 0.75rem 1rem;
-      cursor: pointer;
-      transition: border-color 0.15s;
-    }
-
-    .timeline-item:hover { border-color: var(--accent); }
-
-    .timeline-dot {
-      width: 8px; height: 8px;
-      border-radius: 50%;
-      background: var(--accent);
-      flex-shrink: 0;
-    }
-
-    .timeline-time { font-size: 0.8rem; color: var(--accent); min-width: 140px; }
-    .timeline-text { font-size: 0.82rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-    .modal-overlay {
-      display: none;
-      position: fixed; inset: 0;
-      background: rgba(0,0,0,0.8);
-      z-index: 200;
-      align-items: center;
-      justify-content: center;
-      backdrop-filter: blur(4px);
-    }
-
-    .modal-overlay.open { display: flex; }
-
-    .modal {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      max-width: 900px;
-      width: 90%;
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 1rem 1.25rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .modal-header h3 { font-size: 0.9rem; font-weight: 500; color: var(--accent); }
-
-    .modal-close {
-      background: none;
-      border: none;
-      color: var(--muted);
-      cursor: pointer;
-      font-size: 1.2rem;
-      line-height: 1;
-      transition: color 0.15s;
-    }
-
-    .modal-close:hover { color: var(--text); }
-
-    .modal img { width: 100%; display: block; }
-
-    .modal-text {
-      padding: 1rem 1.25rem;
-      font-size: 0.85rem;
-      line-height: 1.7;
-      color: var(--muted);
-      white-space: pre-wrap;
-      font-family: 'JetBrains Mono', monospace;
-    }
-
-    .badge {
-      display: inline-block;
-      background: rgba(108,143,255,0.15);
-      color: var(--accent);
-      font-size: 0.72rem;
-      padding: 0.2rem 0.5rem;
-      border-radius: 4px;
-      font-weight: 500;
-    }
-
-    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
-    .loading { animation: pulse 1.5s infinite; }
-  </style>
+  <title>Rewind — Private Screen Memory</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-
-<header>
-  <div class="logo">⏪ rewind</div>
-  <div class="search-bar">
-    <input id="query" type="text" placeholder="Search your screen history…" autocomplete="off">
-    <button onclick="doSearch()">Search</button>
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="blob blob-lavender"></span>
+    <span class="blob blob-peach"></span>
+    <span class="blob blob-mint"></span>
   </div>
-  <nav>
-    <button id="tab-search" class="active" onclick="switchTab('search')">Search</button>
-    <button id="tab-timeline" onclick="switchTab('timeline')">Timeline</button>
-  </nav>
-</header>
 
-<main>
-  <div id="view-search">
-    <div id="results" class="status">
-      <span>🔍</span>
-      Type something to search your screen history
+  <header class="topbar">
+    <button class="brand" id="brand-btn" type="button" aria-label="Rewind Home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 17l-5-5 5-5"/>
+          <path d="M18 17l-5-5 5-5"/>
+        </svg>
+      </span>
+      <span class="brand-name">rewind</span>
+    </button>
+
+    <form class="search-shell" id="search-form" role="search">
+      <span class="search-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="m20 20-3.5-3.5"/>
+        </svg>
+      </span>
+      <input
+        id="query-input"
+        type="search"
+        placeholder="Search anything you saw…"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="Search screen history"
+      >
+      <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+      <button type="submit" class="btn-search">Search</button>
+    </form>
+
+    <nav class="nav-pills" aria-label="Primary views">
+      <button class="nav-pill active" data-view="search" type="button">Search</button>
+      <button class="nav-pill" data-view="timeline" type="button">Timeline</button>
+      <button class="nav-pill" data-view="insights" type="button">Insights</button>
+      <button class="nav-pill" data-view="settings" type="button">Settings</button>
+    </nav>
+
+    <div class="header-actions">
+      <button class="status-pill live" id="capture-toggle" type="button" title="Toggle screen capture">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="capture-label">Live</span>
+      </button>
+      <button class="icon-btn" id="shortcuts-btn" type="button" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="5" width="20" height="14" rx="3"/>
+          <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/>
+        </svg>
+      </button>
+      <button class="icon-btn" id="theme-toggle" type="button" title="Toggle Pastel Dusk theme" aria-label="Toggle theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+      </button>
     </div>
-  </div>
+  </header>
 
-  <div id="view-timeline" style="display:none">
-    <div id="timeline" class="status loading">Loading timeline…</div>
-  </div>
-</main>
-
-<div class="modal-overlay" id="modal" onclick="closeModal(event)">
-  <div class="modal">
-    <div class="modal-header">
-      <h3 id="modal-time"></h3>
-      <button class="modal-close" onclick="closeModal()">✕</button>
-    </div>
-    <img id="modal-img" src="" alt="Screenshot">
-    <div class="modal-text" id="modal-text"></div>
-  </div>
-</div>
-
-<script>
-  const query = document.getElementById('query');
-  query.addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
-
-  function switchTab(tab) {
-    document.getElementById('view-search').style.display = tab === 'search' ? '' : 'none';
-    document.getElementById('view-timeline').style.display = tab === 'timeline' ? '' : 'none';
-    document.getElementById('tab-search').classList.toggle('active', tab === 'search');
-    document.getElementById('tab-timeline').classList.toggle('active', tab === 'timeline');
-    if (tab === 'timeline') loadTimeline();
-  }
-
-  async function doSearch() {
-    const q = query.value.trim();
-    if (!q) return;
-    const el = document.getElementById('results');
-    el.className = 'status loading';
-    el.innerHTML = '<span>⏳</span>Searching…';
-    try {
-      const res = await fetch('/search?q=' + encodeURIComponent(q));
-      const data = await res.json();
-      renderResults(data);
-    } catch(e) {
-      el.className = 'status';
-      el.innerHTML = '<span>❌</span>Search failed. Is rewind running?';
-    }
-  }
-
-  function renderResults(frames) {
-    const el = document.getElementById('results');
-    if (!frames || frames.length === 0) {
-      el.className = 'status';
-      el.innerHTML = '<span>🤷</span>No results found';
-      return;
-    }
-    el.className = 'results-grid';
-    el.innerHTML = frames.map(f => `
-      <div class="card" onclick="openFrame('${f.id}', '${escHtml(formatTime(f.timestamp))}', ${JSON.stringify(escHtml(f.snippet))})">
-        <div class="card-thumb">
-          <img src="/frame/${f.id}" alt="screenshot" loading="lazy" onerror="this.parentElement.textContent='No image'">
+  <main class="container">
+    <!-- SEARCH VIEW -->
+    <section id="view-search" class="view active" aria-label="Search results">
+      <div class="filter-bar">
+        <div class="chip-row" id="quick-filters">
+          <button class="chip active" data-range="all" type="button">All time</button>
+          <button class="chip" data-range="hour" type="button">Last hour</button>
+          <button class="chip" data-range="today" type="button">Today</button>
+          <button class="chip" data-range="yesterday" type="button">Yesterday</button>
+          <button class="chip" data-range="week" type="button">7 days</button>
         </div>
-        <div class="card-body">
-          <div class="card-time">${formatTime(f.timestamp)}</div>
-          <div class="card-snippet">${escHtml(f.snippet)}</div>
+        <div class="filter-controls">
+          <select id="filter-app" class="pill-select" aria-label="Filter by app">
+            <option value="">All apps</option>
+          </select>
+          <select id="filter-sort" class="pill-select" aria-label="Sort results">
+            <option value="relevance">Relevance</option>
+            <option value="newest">Newest first</option>
+          </select>
         </div>
       </div>
-    `).join('');
-  }
 
-  async function loadTimeline() {
-    const el = document.getElementById('timeline');
-    el.className = 'status loading';
-    el.textContent = 'Loading…';
-    try {
-      const res = await fetch('/timeline');
-      const data = await res.json();
-      if (!data || data.length === 0) {
-        el.className = 'status';
-        el.innerHTML = '<span>📭</span>No frames captured yet';
-        return;
-      }
-      el.className = 'timeline-list';
-      el.innerHTML = data.map(f => `
-        <div class="timeline-item" onclick="openFrame('${f.id}', '${escHtml(formatTime(f.timestamp))}', ${JSON.stringify(escHtml(f.text || ''))})">
-          <div class="timeline-dot"></div>
-          <div class="timeline-time">${formatTime(f.timestamp)}</div>
-          <div class="timeline-text">${escHtml(f.text || '(no text)')}</div>
+      <div class="meta-row" id="search-meta"></div>
+      <div id="search-content"></div>
+    </section>
+
+    <!-- TIMELINE SCRUBBER VIEW -->
+    <section id="view-timeline" class="view" aria-label="Timeline scrubber">
+      <div class="timeline-header">
+        <div class="chip-row" id="timeline-days"></div>
+        <div class="timeline-controls">
+          <button class="pill-btn" id="tl-play" type="button">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><polygon points="6,4 20,12 6,20"/></svg>
+            <span>Play</span>
+          </button>
+          <select id="tl-speed" class="pill-select" aria-label="Playback speed">
+            <option value="1200">1×</option>
+            <option value="600">2×</option>
+            <option value="280">4×</option>
+          </select>
+          <button class="pill-btn ghost" id="tl-toggle-ocr" type="button">OCR Panel</button>
         </div>
-      `).join('');
-    } catch(e) {
-      el.className = 'status';
-      el.innerHTML = '<span>❌</span>Failed to load timeline';
-    }
-  }
+      </div>
 
-  function openFrame(id, time, text) {
-    document.getElementById('modal-time').textContent = time;
-    document.getElementById('modal-img').src = '/frame/' + id;
-    document.getElementById('modal-text').textContent = text;
-    document.getElementById('modal').classList.add('open');
-  }
+      <div id="timeline-stage-wrap"></div>
+    </section>
 
-  function closeModal(e) {
-    if (!e || e.target === document.getElementById('modal')) {
-      document.getElementById('modal').classList.remove('open');
-    }
-  }
+    <!-- INSIGHTS VIEW -->
+    <section id="view-insights" class="view" aria-label="Insights and analytics">
+      <div class="section-heading">
+        <div>
+          <h1>Your screen memory</h1>
+          <p>Computed locally from your encrypted vault — nothing ever leaves this device.</p>
+        </div>
+        <span class="privacy-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+          100% Offline
+        </span>
+      </div>
+      <div id="insights-content"></div>
+    </section>
 
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+    <!-- SETTINGS & PRIVACY VIEW -->
+    <section id="view-settings" class="view" aria-label="Settings and privacy">
+      <div class="section-heading">
+        <div>
+          <h1>Settings &amp; privacy</h1>
+          <p>Fine-tune capture cadence, exclusions, retention, and encrypted storage limits.</p>
+        </div>
+      </div>
+      <div id="settings-content"></div>
+    </section>
+  </main>
 
-  function formatTime(iso) {
-    if (!iso) return '';
-    return new Date(iso).toLocaleString(undefined, {
-      month: 'short', day: 'numeric',
-      hour: '2-digit', minute: '2-digit', second: '2-digit'
-    });
-  }
+  <!-- FRAME LIGHTBOX MODAL -->
+  <div class="modal-backdrop" id="frame-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-top">
+        <div class="modal-title-group">
+          <h2 id="modal-title">Frame</h2>
+          <div class="modal-badges" id="modal-badges"></div>
+        </div>
+        <div class="modal-actions">
+          <button class="icon-btn" id="modal-prev" type="button" title="Previous frame (←)" aria-label="Previous frame">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button class="icon-btn" id="modal-next" type="button" title="Next frame (→)" aria-label="Next frame">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+          <button class="icon-btn" id="modal-zoom" type="button" title="Toggle zoom" aria-label="Toggle zoom">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg>
+          </button>
+          <a class="icon-btn" id="modal-download" download title="Download PNG" aria-label="Download PNG">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </a>
+          <button class="icon-btn danger" id="modal-delete" type="button" title="Delete frame" aria-label="Delete frame">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+          </button>
+          <button class="icon-btn" id="modal-close" type="button" title="Close (Esc)" aria-label="Close modal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
 
-  function escHtml(s) {
-    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  }
-</script>
+      <div class="modal-body">
+        <div class="modal-image-pane" id="modal-image-pane">
+          <img id="modal-img" alt="Captured screenshot">
+        </div>
+        <aside class="modal-ocr-pane">
+          <div class="ocr-head">
+            <span>Extracted text</span>
+            <button class="pill-btn small" id="modal-copy" type="button">Copy text</button>
+          </div>
+          <pre class="ocr-text" id="modal-ocr"></pre>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHORTCUTS MODAL -->
+  <div class="modal-backdrop" id="shortcuts-modal" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" hidden>
+    <div class="modal-card compact">
+      <div class="modal-top">
+        <h2>Keyboard shortcuts</h2>
+        <button class="icon-btn" id="shortcuts-close" type="button" aria-label="Close shortcuts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="shortcut-list">
+        <div class="shortcut-row"><span>Focus search</span><kbd>/</kbd></div>
+        <div class="shortcut-row"><span>Switch views</span><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></span></div>
+        <div class="shortcut-row"><span>Previous / next frame</span><span><kbd>←</kbd> <kbd>→</kbd></span></div>
+        <div class="shortcut-row"><span>Play / pause timeline</span><kbd>Space</kbd></div>
+        <div class="shortcut-row"><span>Close dialog</span><kbd>Esc</kbd></div>
+        <div class="shortcut-row"><span>Open this cheat sheet</span><kbd>?</kbd></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>
