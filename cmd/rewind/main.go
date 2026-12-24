@@ -54,6 +54,12 @@ func main() {
 		os.Exit(cmdToggleCapture(args, false))
 	case "prune":
 		os.Exit(cmdPrune(args))
+	case "rekey":
+		os.Exit(cmdRekey(args))
+	case "reindex":
+		os.Exit(cmdReindex(args))
+	case "export":
+		os.Exit(cmdExport(args))
 	case "doctor":
 		os.Exit(cmdDoctor(args))
 	case "service":
@@ -79,6 +85,9 @@ Usage:
   rewind pause                Pause screen capture
   rewind resume               Resume screen capture
   rewind prune                Run retention cleanup via local API
+  rewind rekey                Rotate vault passphrase (atomic re-encryption)
+  rewind reindex              Rebuild encrypted search index from frame blobs
+  rewind export --out <dir>   Decrypt & export frames (supports --id/--query/--from/--to)
   rewind doctor               Verify dependencies, vault, and display backend
   rewind service install      Print/install OS background service unit
   rewind version              Show build version information`)

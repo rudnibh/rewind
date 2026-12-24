@@ -41,6 +41,9 @@ Open **http://127.0.0.1:7474** in your browser.
 | `rewind status` | Print health, uptime, and capture/dedup metrics |
 | `rewind pause` / `resume` | Pause or resume capture live |
 | `rewind prune` | Trigger retention/quota pruning immediately |
+| `rewind rekey` | Atomically rotate the vault passphrase across all encrypted blobs |
+| `rewind reindex` | Rebuild `index.enc` from encrypted `.txt.enc`/`.png.enc` blobs on disk |
+| `rewind export --out <dir>` | Decrypt & export frames (`--id`, `--query`, `--from`, `--to`, `--with-text`, `--manifest`) |
 | `rewind doctor` | Verify Tesseract, capture backend, vault permissions, and port |
 | `rewind service install` | Install systemd user service (Linux) or print launchd plist (macOS) |
 | `rewind version` | Print build version info |

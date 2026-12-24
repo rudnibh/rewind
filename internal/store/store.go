@@ -301,6 +301,9 @@ func (s *DiskStore) LoadFrameImage(f Frame) ([]byte, error) {
 	}
 	path := filepath.Join(s.frameDir(f.Timestamp), f.ID+".png.enc")
 	raw, err := os.ReadFile(path)
+	if err != nil && f.ImagePath != "" && f.ImagePath != path {
+		raw, err = os.ReadFile(f.ImagePath)
+	}
 	if err != nil {
 		return nil, fmt.Errorf("read image: %w", err)
 	}
